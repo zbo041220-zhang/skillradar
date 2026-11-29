@@ -60,6 +60,7 @@ git config --global --unset https.proxy
 
 ## 当前状态
 
-Day 1–4 完成并已推送：骨架、牛客爬虫、建表入库（20 条）、LLM 抽取第一版（DeepSeek）。
+Day 1–14 完成并已推送：数据链路 + 分析 + 四个 API 接口 + Vue 页面四模块 + 公网部署。
+线上地址：前端 https://skillradar-web.onrender.com ｜ 后端 https://skillradar-api-hsuy.onrender.com（数据在 Neon 云库）。
 BOSS直聘反爬方案已挂起（详见 `problem_collection.txt`）。
-下一次从 **Day 5（批量抽取 + 入库 + 质检）** 开始。
+下一次从 **Day 15（README 收尾 + 简历描述）** 开始。

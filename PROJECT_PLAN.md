@@ -219,7 +219,8 @@ SkillRadar_project/
 - **验收**：页面四个模块齐全
 
 #### Day 14 — 部署公网
-- [ ] 前端 Vercel + 后端 Render，拿到公网 URL
+- [x] 后端 Render + 前端 Render 静态站（原计划 Vercel，因 Vercel 账号验证卡住改用 Render），数据迁到 Neon 云库
+- 前端：https://skillradar-web.onrender.com ｜ 后端：https://skillradar-api-hsuy.onrender.com
 - **验收**：手机浏览器也能打开
 
 #### Day 15 — 收尾
@@ -268,7 +269,7 @@ SkillRadar_project/
 | D11 | Vue 打通前后端 | ✅ |
 | D12 | 榜单 + 第一图 | ✅ |
 | D13 | 对比图 + 脚注 | ✅ |
-| D14 | 部署公网 | ⬜ |
+| D14 | 部署公网 | ✅ |
 | D15 | README 收尾 | ⬜ |
 
 **原则：一天做不完，砍当天范围，别延长。这是作品，不是产品。**
