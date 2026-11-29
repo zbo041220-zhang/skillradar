@@ -1,9 +1,18 @@
 <script setup>
-// SkillRadar 前端：编辑式数据报告（按 i-impeccable / taste-skill / ui-ux-pro-max 规范重构）
-import { ref, onMounted, nextTick } from 'vue'
+// SkillRadar 前端：全宽布局 + 可切换顶栏（标签页）
+import { ref, onMounted, nextTick, watch } from 'vue'
 import * as echarts from 'echarts'
 
 const API = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000'
+
+const active = ref('overview')
+const tabs = [
+  { key: 'overview', label: '总览' },
+  { key: 'top', label: '技能榜' },
+  { key: 'compare', label: '大厂 vs 小厂' },
+  { key: 'level', label: '门槛分布' },
+  { key: 'insights', label: '洞察' },
+]
 
 const top = ref([])
 const big = ref([])
@@ -82,6 +91,15 @@ function render() {
   }
 }
 
+function resizeCharts() {
+  for (const el of [topEl.value, bigEl.value, smallEl.value, levelEl.value]) {
+    if (el) {
+      const c = echarts.getInstanceByDom(el)
+      if (c) c.resize()
+    }
+  }
+}
+
 async function load() {
   loading.value = true
   error.value = ''
@@ -107,28 +125,51 @@ async function load() {
   }
 }
 
+watch(active, async () => {
+  await nextTick()
+  resizeCharts()
+})
+
 onMounted(load)
 </script>
 
 <template>
-  <div class="page">
-    <header class="masthead">
-      <h1>AI 岗位技能雷达</h1>
-      <p class="lede">用招聘 JD 数据，回答「企业现在到底要什么人、该学什么」</p>
-      <p class="statline" v-if="meta">
-        <strong>{{ meta.jobs_count }}</strong> 条 JD<span class="dot">·</span><strong>{{ meta.skills_count }}</strong> 条技能<span class="dot">·</span>快照 <strong>{{ (meta.crawled_at || '').slice(0, 10) }}</strong>
-      </p>
-      <nav class="links">
-        <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-        <a href="https://www.nowcoder.com/jobs/fulltime/center" target="_blank" rel="noopener">数据来源 · 牛客 ↗</a>
-      </nav>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <span class="brand">AI 岗位技能雷达</span>
+        <nav class="tabs">
+          <button
+            v-for="t in tabs"
+            :key="t.key"
+            :class="{ active: active === t.key }"
+            @click="active = t.key"
+          >{{ t.label }}</button>
+        </nav>
+      </div>
     </header>
 
-    <main class="content">
+    <main class="main">
       <p v-if="loading" class="loading">加载中…</p>
       <p v-if="error" class="error">{{ error }}</p>
 
-      <section class="block" v-show="top.length">
+      <!-- 总览 -->
+      <section v-show="active === 'overview'" class="panel">
+        <h1>AI 岗位技能雷达</h1>
+        <p class="lede">用招聘 JD 数据，回答「企业现在到底要什么人、该学什么」</p>
+        <div class="stats" v-if="meta">
+          <div class="stat"><strong>{{ meta.jobs_count }}</strong><span>条 JD</span></div>
+          <div class="stat"><strong>{{ meta.skills_count }}</strong><span>条技能</span></div>
+          <div class="stat"><strong>{{ (meta.crawled_at || '').slice(0, 10) }}</strong><span>数据快照</span></div>
+        </div>
+        <nav class="links">
+          <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://www.nowcoder.com/jobs/fulltime/center" target="_blank" rel="noopener">数据来源 · 牛客 ↗</a>
+        </nav>
+      </section>
+
+      <!-- 技能榜 -->
+      <section v-show="active === 'top'" class="panel">
         <h2>技能 Top 10</h2>
         <div ref="topEl" class="chart"></div>
         <table>
@@ -146,10 +187,11 @@ onMounted(load)
         </table>
       </section>
 
-      <section class="block" v-show="big.length || small.length">
+      <!-- 大厂 vs 小厂 -->
+      <section v-show="active === 'compare'" class="panel">
         <h2>大厂 vs 小厂</h2>
         <p class="note">按出现率对比（大厂 18 条 JD / 小厂 76 条 JD）</p>
-        <div class="grid">
+        <div class="grid2">
           <div>
             <h3>大厂 Top 10</h3>
             <div ref="bigEl" class="chart"></div>
@@ -161,13 +203,15 @@ onMounted(load)
         </div>
       </section>
 
-      <section class="block" v-show="levelDist.length">
+      <!-- 门槛 -->
+      <section v-show="active === 'level'" class="panel">
         <h2>门槛分布</h2>
         <p class="note">所有技能里，「了解 / 熟悉 / 精通」各占多少</p>
         <div ref="levelEl" class="chart pie"></div>
       </section>
 
-      <section class="block">
+      <!-- 洞察 -->
+      <section v-show="active === 'insights'" class="panel">
         <h2>三个反直觉结论</h2>
         <div class="insights">
           <div class="insight" v-for="ins in insights" :key="ins.title">
@@ -192,84 +236,106 @@ onMounted(load)
 body {
   margin: 0;
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  background: #ffffff;
-  color: #0f172a; /* slate-900：正文对比度足够 */
+  background: #f8fafc;
+  color: #0f172a;
   line-height: 1.7;
 }
 a { color: #4f46e5; text-decoration: none; }
 a:hover { text-decoration: underline; }
 a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius: 2px; }
 
-.page { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
 
-.masthead {
-  padding: 72px 0 32px;
-  border-bottom: 1px solid #e2e8f0;
+/* 全宽顶栏，可切换标签 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #0f172a;
+  color: #fff;
 }
-.masthead h1 {
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 60px;
+  padding: 0 32px;
+}
+.brand { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tabs button {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+}
+.tabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.tabs button.active { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 #818cf8; }
+
+/* 内容全宽 */
+.main { flex: 1; width: 100%; padding: 32px 32px 48px; }
+.panel { width: 100%; }
+.panel h1 {
   margin: 0 0 12px;
-  font-size: clamp(30px, 5vw, 44px);
+  font-size: clamp(28px, 4vw, 40px);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  max-width: 18ch;
 }
-.lede {
-  margin: 0 0 20px;
-  font-size: 17px;
-  color: #475569; /* slate-600 */
-  text-wrap: pretty;
+.lede { margin: 0 0 24px; font-size: 17px; color: #475569; max-width: 60ch; text-wrap: pretty; }
+.panel h2 { margin: 0 0 6px; font-size: 20px; font-weight: 650; text-wrap: balance; }
+.note { margin: 0 0 20px; font-size: 14px; color: #64748b; }
+
+.stats {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  margin: 0 0 24px;
+  padding: 20px 0;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
 }
-.statline { margin: 0 0 20px; font-size: 15px; color: #475569; }
-.statline strong { color: #0f172a; font-weight: 650; }
-.dot { color: #cbd5e1; margin: 0 8px; }
-.links { display: flex; gap: 20px; flex-wrap: wrap; }
+.stat strong { display: block; font-size: 28px; font-weight: 700; color: #0f172a; line-height: 1.2; }
+.stat span { font-size: 13px; color: #64748b; }
+.links { display: flex; gap: 24px; flex-wrap: wrap; }
 .links a { font-size: 14px; font-weight: 500; }
 
-.content { padding: 4px 0 0; }
 .loading, .error { text-align: center; padding: 40px 0; }
 .error { color: #dc2626; }
 
-.block { padding: 36px 0; border-bottom: 1px solid #e2e8f0; }
-.block:last-of-type { border-bottom: none; }
-.block h2 {
-  margin: 0 0 6px;
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-  color: #0f172a;
-}
-.note { margin: 0 0 20px; font-size: 14px; color: #64748b; }
-
-.chart { width: 100%; height: 380px; }
-.pie { height: 320px; }
-
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.grid h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 12px; }
+.chart { width: 100%; height: 400px; }
+.pie { height: 340px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid2 h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 12px; }
 
 table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
-th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef2f7; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef2f7; }
 th { color: #64748b; font-weight: 500; font-size: 13px; }
-tbody tr:hover { background: #f8fafc; }
-.rank { color: #64748b; width: 40px; }
+tbody tr:hover { background: #f1f5f9; }
+.rank { color: #64748b; width: 50px; }
 .rate { font-weight: 600; color: #4f46e5; }
 
-.insights { display: grid; }
-.insight { padding: 18px 0; border-bottom: 1px solid #f1f5f9; }
+.insights { display: grid; gap: 0; }
+.insight { padding: 20px 0; border-bottom: 1px solid #e2e8f0; max-width: 72ch; }
 .insight:last-child { border-bottom: none; }
-.insight h3 { margin: 0 0 6px; font-size: 17px; font-weight: 650; color: #0f172a; }
+.insight h3 { margin: 0 0 8px; font-size: 17px; font-weight: 650; color: #0f172a; }
 .insight p { margin: 0; color: #475569; font-size: 15px; }
 
-.footer {
-  padding: 28px 0 56px;
-  color: #64748b;
-  font-size: 13px;
-}
+.footer { border-top: 1px solid #e2e8f0; padding: 24px 32px 40px; color: #64748b; font-size: 13px; }
 .footer p { margin: 4px 0; }
 .muted { opacity: 0.85; }
 
-@media (max-width: 700px) {
-  .grid { grid-template-columns: 1fr; }
-  .masthead { padding-top: 48px; }
+@media (max-width: 800px) {
+  .topbar-inner { height: auto; padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .main { padding: 24px 16px 40px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .stats { gap: 28px; }
 }
 </style>
