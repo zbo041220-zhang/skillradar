@@ -1,13 +1,12 @@
 <script setup>
-// SkillRadar 前端：全宽布局 + 可切换顶栏（标签页）
+// SkillRadar 前端：全宽 + 顶栏标签切换；标题/统计并入顶部常驻区
 import { ref, onMounted, nextTick, watch } from 'vue'
 import * as echarts from 'echarts'
 
 const API = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000'
 
-const active = ref('overview')
+const active = ref('top')
 const tabs = [
-  { key: 'overview', label: '总览' },
   { key: 'top', label: '技能榜' },
   { key: 'compare', label: '大厂 vs 小厂' },
   { key: 'level', label: '门槛分布' },
@@ -150,11 +149,8 @@ onMounted(load)
     </header>
 
     <main class="main">
-      <p v-if="loading" class="loading">加载中…</p>
-      <p v-if="error" class="error">{{ error }}</p>
-
-      <!-- 总览 -->
-      <section v-show="active === 'overview'" class="panel">
+      <!-- 常驻头部：标题 + 介绍 + 关键数字 + 链接（不再单独占一个标签页） -->
+      <div class="masthead">
         <h1>AI 岗位技能雷达</h1>
         <p class="lede">用招聘 JD 数据，回答「企业现在到底要什么人、该学什么」</p>
         <div class="stats" v-if="meta">
@@ -166,7 +162,10 @@ onMounted(load)
           <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
           <a href="https://www.nowcoder.com/jobs/fulltime/center" target="_blank" rel="noopener">数据来源 · 牛客 ↗</a>
         </nav>
-      </section>
+      </div>
+
+      <p v-if="loading" class="loading">加载中…</p>
+      <p v-if="error" class="error">{{ error }}</p>
 
       <!-- 技能榜 -->
       <section v-show="active === 'top'" class="panel">
@@ -246,7 +245,6 @@ a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius
 
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 
-/* 全宽顶栏，可切换标签 */
 .topbar {
   position: sticky;
   top: 0;
@@ -278,29 +276,22 @@ a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius
 .tabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
 .tabs button.active { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 #818cf8; }
 
-/* 内容全宽 */
 .main { flex: 1; width: 100%; padding: 32px 32px 48px; }
-.panel { width: 100%; }
-.panel h1 {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 4vw, 40px);
+
+.masthead { padding-bottom: 24px; border-bottom: 1px solid #e2e8f0; }
+.masthead h1 {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-wrap: balance;
-  max-width: 18ch;
 }
-.lede { margin: 0 0 24px; font-size: 17px; color: #475569; max-width: 60ch; text-wrap: pretty; }
-.panel h2 { margin: 0 0 6px; font-size: 20px; font-weight: 650; text-wrap: balance; }
-.note { margin: 0 0 20px; font-size: 14px; color: #64748b; }
-
+.lede { margin: 0 0 20px; font-size: 16px; color: #475569; text-wrap: pretty; }
 .stats {
   display: flex;
   gap: 48px;
   flex-wrap: wrap;
-  margin: 0 0 24px;
-  padding: 20px 0;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  margin: 0 0 18px;
 }
 .stat strong { display: block; font-size: 28px; font-weight: 700; color: #0f172a; line-height: 1.2; }
 .stat span { font-size: 13px; color: #64748b; }
@@ -309,6 +300,10 @@ a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius
 
 .loading, .error { text-align: center; padding: 40px 0; }
 .error { color: #dc2626; }
+
+.panel { padding-top: 24px; }
+.panel h2 { margin: 0 0 6px; font-size: 20px; font-weight: 650; text-wrap: balance; }
+.note { margin: 0 0 20px; font-size: 14px; color: #64748b; }
 
 .chart { width: 100%; height: 400px; }
 .pie { height: 340px; }
