@@ -1,5 +1,5 @@
 <script setup>
-// SkillRadar 前端：全宽 + 顶栏标签切换；标题/统计并入顶部常驻区
+// SkillRadar 前端：全宽 + 顶栏标签切换 + 内嵌 SVG 视觉元素
 import { ref, onMounted, nextTick, watch } from 'vue'
 import * as echarts from 'echarts'
 
@@ -149,19 +149,44 @@ onMounted(load)
     </header>
 
     <main class="main">
-      <!-- 常驻头部：标题 + 介绍 + 关键数字 + 链接（不再单独占一个标签页） -->
+      <!-- 常驻头部：文字 + 雷达视觉 -->
       <div class="masthead">
-        <h1>AI 岗位技能雷达</h1>
-        <p class="lede">用招聘 JD 数据，回答「企业现在到底要什么人、该学什么」</p>
-        <div class="stats" v-if="meta">
-          <div class="stat"><strong>{{ meta.jobs_count }}</strong><span>条 JD</span></div>
-          <div class="stat"><strong>{{ meta.skills_count }}</strong><span>条技能</span></div>
-          <div class="stat"><strong>{{ (meta.crawled_at || '').slice(0, 10) }}</strong><span>数据快照</span></div>
+        <div class="masthead-text">
+          <h1>AI 岗位技能雷达</h1>
+          <p class="lede">用招聘 JD 数据，回答「企业现在到底要什么人、该学什么」</p>
+          <div class="stats" v-if="meta">
+            <div class="stat"><strong>{{ meta.jobs_count }}</strong><span>条 JD</span></div>
+            <div class="stat"><strong>{{ meta.skills_count }}</strong><span>条技能</span></div>
+            <div class="stat"><strong>{{ (meta.crawled_at || '').slice(0, 10) }}</strong><span>数据快照</span></div>
+          </div>
+          <nav class="links">
+            <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+            <a href="https://www.nowcoder.com/jobs/fulltime/center" target="_blank" rel="noopener">数据来源 · 牛客 ↗</a>
+          </nav>
         </div>
-        <nav class="links">
-          <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-          <a href="https://www.nowcoder.com/jobs/fulltime/center" target="_blank" rel="noopener">数据来源 · 牛客 ↗</a>
-        </nav>
+
+        <!-- 主题视觉：技能雷达 -->
+        <svg class="radar" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#4f46e5" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="82" stroke="#c7d2fe" stroke-width="1" opacity="0.7" />
+          <circle cx="100" cy="100" r="57" stroke="#c7d2fe" stroke-width="1" opacity="0.7" />
+          <circle cx="100" cy="100" r="32" stroke="#c7d2fe" stroke-width="1" opacity="0.7" />
+          <line x1="100" y1="18" x2="100" y2="182" stroke="#e2e8f0" stroke-width="1" />
+          <line x1="18" y1="100" x2="182" y2="100" stroke="#e2e8f0" stroke-width="1" />
+          <line x1="42" y1="42" x2="158" y2="158" stroke="#e2e8f0" stroke-width="1" opacity="0.55" />
+          <line x1="158" y1="42" x2="42" y2="158" stroke="#e2e8f0" stroke-width="1" opacity="0.55" />
+          <path d="M100,100 L100,18 A82,82 0 0,1 166,55 Z" fill="url(#sweep)" />
+          <circle cx="128" cy="66" r="4" fill="#4f46e5" />
+          <circle cx="74" cy="121" r="3" fill="#0ea5e9" />
+          <circle cx="139" cy="126" r="3.2" fill="#818cf8" />
+          <circle cx="90" cy="72" r="2.6" fill="#4f46e5" opacity="0.8" />
+          <circle cx="122" cy="155" r="2.6" fill="#0ea5e9" opacity="0.8" />
+        </svg>
       </div>
 
       <p v-if="loading" class="loading">加载中…</p>
@@ -169,7 +194,10 @@ onMounted(load)
 
       <!-- 技能榜 -->
       <section v-show="active === 'top'" class="panel">
-        <h2>技能 Top 10</h2>
+        <h2>
+          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+          技能 Top 10
+        </h2>
         <div ref="topEl" class="chart"></div>
         <table>
           <thead>
@@ -188,7 +216,10 @@ onMounted(load)
 
       <!-- 大厂 vs 小厂 -->
       <section v-show="active === 'compare'" class="panel">
-        <h2>大厂 vs 小厂</h2>
+        <h2>
+          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1" /><path d="M9 22v-4h6v4" /><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" /></svg>
+          大厂 vs 小厂
+        </h2>
         <p class="note">按出现率对比（大厂 18 条 JD / 小厂 76 条 JD）</p>
         <div class="grid2">
           <div>
@@ -204,14 +235,20 @@ onMounted(load)
 
       <!-- 门槛 -->
       <section v-show="active === 'level'" class="panel">
-        <h2>门槛分布</h2>
+        <h2>
+          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="M2 12l10 5 10-5" /><path d="M2 17l10 5 10-5" /></svg>
+          门槛分布
+        </h2>
         <p class="note">所有技能里，「了解 / 熟悉 / 精通」各占多少</p>
         <div ref="levelEl" class="chart pie"></div>
       </section>
 
       <!-- 洞察 -->
       <section v-show="active === 'insights'" class="panel">
-        <h2>三个反直觉结论</h2>
+        <h2>
+          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" /></svg>
+          三个反直觉结论
+        </h2>
         <div class="insights">
           <div class="insight" v-for="ins in insights" :key="ins.title">
             <h3>{{ ins.title }}</h3>
@@ -278,7 +315,14 @@ a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius
 
 .main { flex: 1; width: 100%; padding: 32px 32px 48px; }
 
-.masthead { padding-bottom: 24px; border-bottom: 1px solid #e2e8f0; }
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.masthead-text { flex: 1; min-width: 0; }
 .masthead h1 {
   margin: 0 0 10px;
   font-size: clamp(28px, 4vw, 38px);
@@ -298,11 +342,22 @@ a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius
 .links { display: flex; gap: 24px; flex-wrap: wrap; }
 .links a { font-size: 14px; font-weight: 500; }
 
+.radar { flex: none; width: 210px; height: 210px; }
+
 .loading, .error { text-align: center; padding: 40px 0; }
 .error { color: #dc2626; }
 
 .panel { padding-top: 24px; }
-.panel h2 { margin: 0 0 6px; font-size: 20px; font-weight: 650; text-wrap: balance; }
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.h2-icon { width: 22px; height: 22px; color: #4f46e5; flex: none; }
 .note { margin: 0 0 20px; font-size: 14px; color: #64748b; }
 
 .chart { width: 100%; height: 400px; }
@@ -332,5 +387,6 @@ tbody tr:hover { background: #f1f5f9; }
   .main { padding: 24px 16px 40px; }
   .grid2 { grid-template-columns: 1fr; }
   .stats { gap: 28px; }
+  .radar { display: none; }
 }
 </style>
