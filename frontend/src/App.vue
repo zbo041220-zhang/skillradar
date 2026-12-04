@@ -165,7 +165,9 @@ onMounted(load)
           </nav>
         </div>
 
-        <!-- 主题视觉：技能雷达 -->
+        <!-- 本地插画随前端一起部署，不依赖第三方图片域名 -->
+        <div class="hero-visual">
+        <img class="hero-image" src="/images/skillradar-hero.svg" alt="AI 岗位技能数据网络插画" />
         <svg class="radar" viewBox="0 0 200 200" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1">
@@ -187,6 +189,7 @@ onMounted(load)
           <circle cx="90" cy="72" r="2.6" fill="#4f46e5" opacity="0.8" />
           <circle cx="122" cy="155" r="2.6" fill="#0ea5e9" opacity="0.8" />
         </svg>
+        </div>
       </div>
 
       <p v-if="loading" class="loading">加载中…</p>
@@ -255,6 +258,7 @@ onMounted(load)
             <p>{{ ins.text }}</p>
           </div>
         </div>
+        <img class="insights-image" src="/images/skillradar-team.svg" alt="团队协作和数据分析插画" />
       </section>
     </main>
 
@@ -343,6 +347,10 @@ a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius
 .links a { font-size: 14px; font-weight: 500; }
 
 .radar { flex: none; width: 210px; height: 210px; }
+.hero-visual { position: relative; flex: none; width: 290px; height: 230px; overflow: hidden; border-radius: 14px; background: #19342f; }
+.hero-image { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .88; }
+.hero-visual .radar { position: absolute; right: 14px; bottom: 8px; width: 150px; height: 150px; filter: drop-shadow(0 2px 12px #10251f); }
+.insights-image { display: block; width: 100%; height: 220px; object-fit: cover; margin-top: 20px; border-radius: 12px; }
 
 .loading, .error { text-align: center; padding: 40px 0; }
 .error { color: #dc2626; }
@@ -387,6 +395,6 @@ tbody tr:hover { background: #f1f5f9; }
   .main { padding: 24px 16px 40px; }
   .grid2 { grid-template-columns: 1fr; }
   .stats { gap: 28px; }
-  .radar { display: none; }
+  .hero-visual { display: none; }
 }
 </style>
