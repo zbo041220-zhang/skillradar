@@ -1,5 +1,5 @@
 <script setup>
-// SkillRadar 前端：全宽 + 顶栏标签切换 + 内嵌 SVG 视觉元素
+// SkillRadar 前端：对齐 ihr.itasaas.com（Arco 风格）视觉语言
 import { ref, onMounted, nextTick, watch } from 'vue'
 import * as echarts from 'echarts'
 
@@ -60,30 +60,30 @@ function hbar(el, names, values, color, xName, unit = '') {
         data: values,
         barMaxWidth: 16,
         itemStyle: { color, borderRadius: [0, 3, 3, 0] },
-        label: { show: true, position: 'right', formatter: `{c}${unit}`, color: '#475569' },
+        label: { show: true, position: 'right', formatter: `{c}${unit}`, color: '#4E5969' },
       },
     ],
   })
 }
 
 function render() {
-  hbar(topEl.value, top.value.map((s) => s.name), top.value.map((s) => s.count), '#4f46e5', '出现岗位数')
-  hbar(bigEl.value, big.value.map((s) => s.name), big.value.map((s) => +(s.rate * 100).toFixed(1)), '#4f46e5', '出现率', '%')
-  hbar(smallEl.value, small.value.map((s) => s.name), small.value.map((s) => +(s.rate * 100).toFixed(1)), '#0ea5e9', '出现率', '%')
+  hbar(topEl.value, top.value.map((s) => s.name), top.value.map((s) => s.count), '#165DFF', '出现岗位数')
+  hbar(bigEl.value, big.value.map((s) => s.name), big.value.map((s) => +(s.rate * 100).toFixed(1)), '#165DFF', '出现率', '%')
+  hbar(smallEl.value, small.value.map((s) => s.name), small.value.map((s) => +(s.rate * 100).toFixed(1)), '#7425FF', '出现率', '%')
 
   const c = init(levelEl.value)
   if (c) {
     c.setOption({
-      color: ['#4f46e5', '#818cf8', '#a5b4fc', '#c7d2fe', '#cbd5e1'],
+      color: ['#165DFF', '#4E8BFF', '#83B4FF', '#B7D3FF', '#DCE8FF'],
       tooltip: { trigger: 'item', formatter: '{b}: {c}（{d}%）' },
-      legend: { bottom: 0, textStyle: { color: '#475569' } },
+      legend: { bottom: 0, textStyle: { color: '#4E5969' } },
       series: [
         {
           type: 'pie',
           radius: ['42%', '68%'],
           center: ['50%', '44%'],
           data: levelDist.value.map((d) => ({ name: d.level, value: d.count })),
-          label: { formatter: '{b}\n{d}%', color: '#475569' },
+          label: { formatter: '{b}\n{d}%', color: '#4E5969' },
         },
       ],
     })
@@ -134,10 +134,14 @@ onMounted(load)
 
 <template>
   <div class="app">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <span class="brand">AI 岗位技能雷达</span>
-        <nav class="tabs">
+    <!-- 白色吸顶导航 -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="logo" href="#" @click.prevent="active = 'top'">
+          <span class="logo-mark"></span>
+          <span>AI 岗位技能雷达</span>
+        </a>
+        <nav class="menu">
           <button
             v-for="t in tabs"
             :key="t.key"
@@ -145,122 +149,128 @@ onMounted(load)
             @click="active = t.key"
           >{{ t.label }}</button>
         </nav>
+        <a class="cta" href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </header>
 
-    <main class="main">
-      <!-- 常驻头部：文字 + 雷达视觉 -->
-      <div class="masthead">
-        <div class="masthead-text">
-          <h1>AI 岗位技能雷达</h1>
-          <p class="lede">用招聘 JD 数据，回答「企业现在到底要什么人、该学什么」</p>
-          <div class="stats" v-if="meta">
-            <div class="stat"><strong>{{ meta.jobs_count }}</strong><span>条 JD</span></div>
-            <div class="stat"><strong>{{ meta.skills_count }}</strong><span>条技能</span></div>
-            <div class="stat"><strong>{{ (meta.crawled_at || '').slice(0, 10) }}</strong><span>数据快照</span></div>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <h1>用招聘数据，读懂<br /><span class="grad">企业到底要什么人</span></h1>
+          <p class="hero-sub">AI 岗位技能雷达 · 招聘 JD 数据快照</p>
+          <p class="hero-desc">
+            爬取真实招聘 JD，用 LLM 抽取并归类技能要求，统计哪些技能在被企业要求、大厂和小厂要的有什么不同。
+          </p>
+          <div class="hero-btns">
+            <button class="btn-primary" @click="active = 'top'">查看技能榜</button>
+            <button class="btn-ghost" @click="active = 'insights'">看结论</button>
           </div>
-          <nav class="links">
-            <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-            <a href="https://www.nowcoder.com/jobs/fulltime/center" target="_blank" rel="noopener">数据来源 · 牛客 ↗</a>
-          </nav>
+          <div class="hero-stats" v-if="meta">
+            <div><strong>{{ meta.jobs_count }}</strong><span>条 JD</span></div>
+            <div><strong>{{ meta.skills_count }}</strong><span>条技能</span></div>
+            <div><strong>{{ (meta.crawled_at || '').slice(0, 10) }}</strong><span>数据快照</span></div>
+          </div>
         </div>
 
-        <!-- 本地插画随前端一起部署，不依赖第三方图片域名 -->
         <div class="hero-visual">
-        <img class="hero-image" src="/images/skillradar-hero.svg" alt="AI 岗位技能数据网络插画" />
-        <svg class="radar" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#4f46e5" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <circle cx="100" cy="100" r="82" stroke="#c7d2fe" stroke-width="1" opacity="0.7" />
-          <circle cx="100" cy="100" r="57" stroke="#c7d2fe" stroke-width="1" opacity="0.7" />
-          <circle cx="100" cy="100" r="32" stroke="#c7d2fe" stroke-width="1" opacity="0.7" />
-          <line x1="100" y1="18" x2="100" y2="182" stroke="#e2e8f0" stroke-width="1" />
-          <line x1="18" y1="100" x2="182" y2="100" stroke="#e2e8f0" stroke-width="1" />
-          <line x1="42" y1="42" x2="158" y2="158" stroke="#e2e8f0" stroke-width="1" opacity="0.55" />
-          <line x1="158" y1="42" x2="42" y2="158" stroke="#e2e8f0" stroke-width="1" opacity="0.55" />
-          <path d="M100,100 L100,18 A82,82 0 0,1 166,55 Z" fill="url(#sweep)" />
-          <circle cx="128" cy="66" r="4" fill="#4f46e5" />
-          <circle cx="74" cy="121" r="3" fill="#0ea5e9" />
-          <circle cx="139" cy="126" r="3.2" fill="#818cf8" />
-          <circle cx="90" cy="72" r="2.6" fill="#4f46e5" opacity="0.8" />
-          <circle cx="122" cy="155" r="2.6" fill="#0ea5e9" opacity="0.8" />
-        </svg>
+          <svg class="radar" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#165DFF" stop-opacity="0.3" />
+                <stop offset="100%" stop-color="#165DFF" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#29A1FF" />
+                <stop offset="100%" stop-color="#7425FF" />
+              </linearGradient>
+            </defs>
+            <circle cx="120" cy="120" r="100" stroke="#DCE8FF" stroke-width="1.5" />
+            <circle cx="120" cy="120" r="70" stroke="#DCE8FF" stroke-width="1.5" />
+            <circle cx="120" cy="120" r="40" stroke="url(#ring)" stroke-width="1.5" opacity="0.6" />
+            <line x1="120" y1="20" x2="120" y2="220" stroke="#E8EEF7" stroke-width="1" />
+            <line x1="20" y1="120" x2="220" y2="120" stroke="#E8EEF7" stroke-width="1" />
+            <line x1="49" y1="49" x2="191" y2="191" stroke="#E8EEF7" stroke-width="1" />
+            <line x1="191" y1="49" x2="49" y2="191" stroke="#E8EEF7" stroke-width="1" />
+            <path d="M120,120 L120,20 A100,100 0 0,1 201,70 Z" fill="url(#sweep)" />
+            <circle cx="150" cy="80" r="5" fill="#165DFF" />
+            <circle cx="88" cy="146" r="4" fill="#7425FF" />
+            <circle cx="168" cy="152" r="4" fill="#29A1FF" />
+            <circle cx="100" cy="78" r="3" fill="#165DFF" opacity="0.8" />
+            <circle cx="142" cy="186" r="3" fill="#7425FF" opacity="0.7" />
+          </svg>
         </div>
       </div>
+    </section>
 
+    <!-- 内容区 -->
+    <main class="content">
       <p v-if="loading" class="loading">加载中…</p>
       <p v-if="error" class="error">{{ error }}</p>
 
-      <!-- 技能榜 -->
       <section v-show="active === 'top'" class="panel">
-        <h2>
-          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
-          技能 Top 10
-        </h2>
-        <div ref="topEl" class="chart"></div>
-        <table>
-          <thead>
-            <tr><th>#</th><th>技能</th><th>出现岗位数</th><th>出现率</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="(s, i) in top" :key="s.name">
-              <td class="rank">{{ i + 1 }}</td>
-              <td>{{ s.name }}</td>
-              <td>{{ s.count }}</td>
-              <td class="rate">{{ (s.rate * 100).toFixed(1) }}%</td>
-            </tr>
-          </tbody>
-        </table>
+        <h2 class="main-title">技能 <span>Top 10</span></h2>
+        <div class="card">
+          <div ref="topEl" class="chart"></div>
+          <table>
+            <thead>
+              <tr><th>#</th><th>技能</th><th>出现岗位数</th><th>出现率</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(s, i) in top" :key="s.name">
+                <td class="rank">{{ i + 1 }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.count }}</td>
+                <td class="rate">{{ (s.rate * 100).toFixed(1) }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <!-- 大厂 vs 小厂 -->
       <section v-show="active === 'compare'" class="panel">
-        <h2>
-          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1" /><path d="M9 22v-4h6v4" /><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" /></svg>
-          大厂 vs 小厂
-        </h2>
-        <p class="note">按出现率对比（大厂 18 条 JD / 小厂 76 条 JD）</p>
+        <h2 class="main-title">大厂 <span>vs 小厂</span></h2>
+        <p class="main-v-title">按出现率对比（大厂 18 条 JD / 小厂 76 条 JD）</p>
         <div class="grid2">
-          <div>
+          <div class="card">
             <h3>大厂 Top 10</h3>
             <div ref="bigEl" class="chart"></div>
           </div>
-          <div>
+          <div class="card">
             <h3>小厂 Top 10</h3>
             <div ref="smallEl" class="chart"></div>
           </div>
         </div>
       </section>
 
-      <!-- 门槛 -->
       <section v-show="active === 'level'" class="panel">
-        <h2>
-          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="M2 12l10 5 10-5" /><path d="M2 17l10 5 10-5" /></svg>
-          门槛分布
-        </h2>
-        <p class="note">所有技能里，「了解 / 熟悉 / 精通」各占多少</p>
-        <div ref="levelEl" class="chart pie"></div>
+        <h2 class="main-title">门槛 <span>分布</span></h2>
+        <p class="main-v-title">所有技能里，「了解 / 熟悉 / 精通」各占多少</p>
+        <div class="card">
+          <div ref="levelEl" class="chart pie"></div>
+        </div>
       </section>
 
-      <!-- 洞察 -->
       <section v-show="active === 'insights'" class="panel">
-        <h2>
-          <svg class="h2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" /></svg>
-          三个反直觉结论
-        </h2>
-        <div class="insights">
-          <div class="insight" v-for="ins in insights" :key="ins.title">
+        <h2 class="main-title">三个 <span>反直觉结论</span></h2>
+        <div class="insight-grid">
+          <div class="insight" v-for="(ins, i) in insights" :key="ins.title">
+            <div class="insight-num">{{ i + 1 }}</div>
             <h3>{{ ins.title }}</h3>
             <p>{{ ins.text }}</p>
           </div>
         </div>
-        <img class="insights-image" src="/images/skillradar-team.svg" alt="团队协作和数据分析插画" />
       </section>
     </main>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="cta-inner">
+        <h2>让「该学什么」有数据依据</h2>
+        <p>单次招聘快照，看清企业真实需求结构。</p>
+        <a class="btn-primary" href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">查看源码</a>
+      </div>
+    </section>
 
     <footer class="footer">
       <p v-if="meta">
@@ -273,128 +283,247 @@ onMounted(load)
 
 <style>
 * { box-sizing: border-box; }
+:root {
+  --primary: #165DFF;
+  --violet: #7425FF;
+  --text: #1D2129;
+  --text-2: #4E5969;
+  --bg: #F7F9FC;
+  --border: #E8EEF7;
+}
 body {
   margin: 0;
-  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: "PingFang SC", "Roboto", -apple-system, "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  background: #fff;
+  color: var(--text);
   line-height: 1.7;
 }
-a { color: #4f46e5; text-decoration: none; }
+a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
-a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius: 2px; }
+a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 
-.topbar {
+.grad {
+  background: linear-gradient(90deg, #29A1FF 2.4%, #0033FF 44.71%, #6562FF 78.37%, #9665FF 99.04%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 导航 */
+.nav {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #0f172a;
-  color: #fff;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
 }
-.topbar-inner {
+.nav-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
-  height: 60px;
-  padding: 0 32px;
+  height: 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
-.brand { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; white-space: nowrap; }
-.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-.tabs button {
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.65);
-  font: inherit;
-  font-size: 14px;
-  padding: 8px 14px;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: color 0.15s, background 0.15s;
-}
-.tabs button:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-.tabs button.active { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 #818cf8; }
-
-.main { flex: 1; width: 100%; padding: 32px 32px 48px; }
-
-.masthead {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid #e2e8f0;
-}
-.masthead-text { flex: 1; min-width: 0; }
-.masthead h1 {
-  margin: 0 0 10px;
-  font-size: clamp(28px, 4vw, 38px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.lede { margin: 0 0 20px; font-size: 16px; color: #475569; text-wrap: pretty; }
-.stats {
-  display: flex;
-  gap: 48px;
-  flex-wrap: wrap;
-  margin: 0 0 18px;
-}
-.stat strong { display: block; font-size: 28px; font-weight: 700; color: #0f172a; line-height: 1.2; }
-.stat span { font-size: 13px; color: #64748b; }
-.links { display: flex; gap: 24px; flex-wrap: wrap; }
-.links a { font-size: 14px; font-weight: 500; }
-
-.radar { flex: none; width: 210px; height: 210px; }
-.hero-visual { position: relative; flex: none; width: 290px; height: 230px; overflow: hidden; border-radius: 14px; background: #19342f; }
-.hero-image { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .88; }
-.hero-visual .radar { position: absolute; right: 14px; bottom: 8px; width: 150px; height: 150px; filter: drop-shadow(0 2px 12px #10251f); }
-.insights-image { display: block; width: 100%; height: 220px; object-fit: cover; margin-top: 20px; border-radius: 12px; }
-
-.loading, .error { text-align: center; padding: 40px 0; }
-.error { color: #dc2626; }
-
-.panel { padding-top: 24px; }
-.panel h2 {
+.logo {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 650;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.logo-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #1C60FF 0%, #7425FF 100%);
+}
+.menu { display: flex; gap: 4px; margin-left: 8px; flex: 1; flex-wrap: wrap; }
+.menu button {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text-2);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.menu button:hover { color: var(--primary); background: #F2F6FF; }
+.menu button.active { color: var(--primary); background: #EDF3FF; font-weight: 600; }
+.cta {
+  background: linear-gradient(90deg, #1C60FF 0%, #7425FF 100%);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cta:hover { text-decoration: none; opacity: 0.9; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(180deg, #EAF2FF 0%, #F7F9FC 100%);
+  padding: 64px 0 72px;
+}
+.hero-inner {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.hero-text { flex: 1; min-width: 0; }
+.hero-text h1 {
+  margin: 0 0 16px;
+  font-size: clamp(30px, 4.5vw, 46px);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.h2-icon { width: 22px; height: 22px; color: #4f46e5; flex: none; }
-.note { margin: 0 0 20px; font-size: 14px; color: #64748b; }
+.hero-sub { margin: 0 0 14px; font-size: 15px; color: var(--primary); font-weight: 600; letter-spacing: 0.5px; }
+.hero-desc { margin: 0 0 28px; font-size: 16px; color: var(--text-2); max-width: 56ch; text-wrap: pretty; }
+.hero-btns { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+.btn-primary {
+  display: inline-block;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(90deg, #1C60FF 0%, #7425FF 100%);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 26px;
+  border-radius: 8px;
+}
+.btn-primary:hover { text-decoration: none; opacity: 0.92; }
+.btn-ghost {
+  display: inline-block;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 11px 26px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-ghost:hover { text-decoration: none; border-color: var(--primary); color: var(--primary); }
 
+.hero-stats { display: flex; gap: 40px; flex-wrap: wrap; }
+.hero-stats strong { display: block; font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.hero-stats span { font-size: 13px; color: var(--text-2); }
+
+.hero-visual { flex: none; width: 280px; height: 280px; }
+.radar { width: 100%; height: 100%; }
+
+/* 内容 */
+.content { max-width: 1200px; margin: 0 auto; width: 100%; padding: 56px 24px 32px; }
+.loading, .error { text-align: center; padding: 40px 0; }
+.error { color: #dc2626; }
+
+.main-title {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.main-title span { color: var(--primary); }
+.main-v-title {
+  text-align: center;
+  color: var(--text-2);
+  font-size: 15px;
+  margin: 0 auto 32px;
+  max-width: 60ch;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  border: 1px solid #F0F3F9;
+}
 .chart { width: 100%; height: 400px; }
 .pie { height: 340px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.grid2 h3 { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+.grid2 h3 { font-size: 16px; font-weight: 600; color: var(--text); margin: 0 0 8px; }
 
-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef2f7; }
-th { color: #64748b; font-weight: 500; font-size: 13px; }
-tbody tr:hover { background: #f1f5f9; }
-.rank { color: #64748b; width: 50px; }
-.rate { font-weight: 600; color: #4f46e5; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #F0F3F9; }
+th { color: #86909C; font-weight: 500; font-size: 13px; }
+tbody tr:hover { background: #F7F9FC; }
+.rank { color: #86909C; width: 50px; }
+.rate { font-weight: 600; color: var(--primary); }
 
-.insights { display: grid; gap: 0; }
-.insight { padding: 20px 0; border-bottom: 1px solid #e2e8f0; max-width: 72ch; }
-.insight:last-child { border-bottom: none; }
-.insight h3 { margin: 0 0 8px; font-size: 17px; font-weight: 650; color: #0f172a; }
-.insight p { margin: 0; color: #475569; font-size: 15px; }
+.insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+.insight {
+  background: #fff;
+  border: 1px solid #F0F3F9;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+}
+.insight-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1C60FF 0%, #7425FF 100%);
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.insight h3 { margin: 0 0 10px; font-size: 16px; font-weight: 650; color: var(--text); }
+.insight p { margin: 0; color: var(--text-2); font-size: 14px; }
 
-.footer { border-top: 1px solid #e2e8f0; padding: 24px 32px 40px; color: #64748b; font-size: 13px; }
+/* CTA */
+.cta {
+  background: linear-gradient(90deg, #1C60FF 0%, #7425FF 100%);
+  color: #fff;
+  padding: 56px 24px;
+  margin-top: 24px;
+}
+.cta-inner { max-width: 1200px; margin: 0 auto; text-align: center; }
+.cta h2 { margin: 0 0 10px; font-size: 28px; font-weight: 700; }
+.cta p { margin: 0 0 24px; opacity: 0.9; }
+.cta .btn-primary { background: #fff; color: var(--primary); }
+.cta .btn-primary:hover { background: #F2F6FF; }
+
+.footer {
+  background: #fff;
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  color: var(--text-2);
+  font-size: 13px;
+  text-align: center;
+}
 .footer p { margin: 4px 0; }
 .muted { opacity: 0.85; }
 
-@media (max-width: 800px) {
-  .topbar-inner { height: auto; padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .main { padding: 24px 16px 40px; }
+@media (max-width: 900px) {
+  .hero-inner { flex-direction: column; text-align: center; }
+  .hero-desc { margin-left: auto; margin-right: auto; }
+  .hero-btns, .hero-stats { justify-content: center; }
+  .hero-visual { width: 220px; height: 220px; }
+  .nav-inner { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 12px; }
+  .menu { order: 3; width: 100%; }
   .grid2 { grid-template-columns: 1fr; }
-  .stats { gap: 28px; }
-  .hero-visual { display: none; }
+  .insight-grid { grid-template-columns: 1fr; }
+  .content { padding: 32px 16px 24px; }
+  .main-title { font-size: 24px; }
 }
 </style>
