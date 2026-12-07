@@ -266,7 +266,7 @@ onMounted(load)
       <p v-if="meta">
         数据来源：{{ meta.source }} ｜ 样本 {{ meta.jobs_count }} 条 JD / {{ meta.skills_count }} 条技能 ｜ 时点 {{ (meta.crawled_at || '').slice(0, 10) }}
       </p>
-      <p class="muted">求职作品 · 单次快照、非实时 · <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">源码见 GitHub</a></p>
+      <p class="muted">单次快照、非实时 · <a href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">源码见 GitHub</a></p>
     </footer>
   </div>
 </template>
