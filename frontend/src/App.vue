@@ -149,7 +149,7 @@ onMounted(load)
             @click="active = t.key"
           >{{ t.label }}</button>
         </nav>
-        <a class="cta" href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="nav-cta" href="https://github.com/zbo041220-zhang/skillradar" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </header>
 
@@ -357,16 +357,20 @@ a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border
 }
 .menu button:hover { color: var(--primary); background: #F2F6FF; }
 .menu button.active { color: var(--primary); background: #EDF3FF; font-weight: 600; }
-.cta {
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   background: linear-gradient(90deg, #1C60FF 0%, #7425FF 100%);
   color: #fff;
-  padding: 9px 18px;
+  padding: 10px 18px;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
-.cta:hover { text-decoration: none; opacity: 0.9; }
+.nav-cta:hover { text-decoration: none; opacity: 0.9; }
 
 /* Hero */
 .hero {
