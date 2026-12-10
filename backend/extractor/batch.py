@@ -10,6 +10,7 @@ from sqlalchemy import delete, select
 from backend.db.database import SessionLocal
 from backend.db.models import Job, Skill
 from backend.extractor.extract import extract_skills
+from backend.extractor.soft_skills import is_soft_skill
 
 
 def run_batch() -> tuple[int, int]:
@@ -21,6 +22,8 @@ def run_batch() -> tuple[int, int]:
         total_skills = 0
         for j in jobs:
             for s in extract_skills(j.jd_text):
+                if is_soft_skill(s.name, s.category):
+                    continue
                 session.add(
                     Skill(
                         job_id=j.id,
