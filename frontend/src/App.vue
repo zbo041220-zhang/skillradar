@@ -41,6 +41,29 @@ const insights = [
   },
 ]
 
+// 技能 → 学习网站（常见技能指向官方文档；其余走搜索兜底，保证每个技能都能点）
+const LEARN_LINKS = {
+  Python: 'https://docs.python.org/zh-cn/3/',
+  'C++': 'https://zh.cppreference.com/',
+  'C/C++': 'https://zh.cppreference.com/',
+  Java: 'https://dev.java/learn/',
+  JavaScript: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript',
+  TypeScript: 'https://www.typescriptlang.org/docs/',
+  Golang: 'https://go.dev/learn/',
+  Linux: 'https://www.kernel.org/',
+  Redis: 'https://redis.io/docs/latest/',
+  PyTorch: 'https://pytorch.org/tutorials/',
+  TensorFlow: 'https://www.tensorflow.org/tutorials?hl=zh-cn',
+  Transformer: 'https://huggingface.co/docs/transformers',
+  数据结构: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
+  数据结构与算法: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
+  算法: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
+}
+
+function learnUrl(name) {
+  return LEARN_LINKS[name] || `https://cn.bing.com/search?q=${encodeURIComponent(name + ' 教程')}`
+}
+
 function init(el) {
   if (!el) return null
   return echarts.getInstanceByDom(el) || echarts.init(el)
@@ -63,6 +86,10 @@ function hbar(el, names, values, color, xName, unit = '') {
         label: { show: true, position: 'right', formatter: `{c}${unit}`, color: '#4E5969' },
       },
     ],
+  })
+  c.off('click')
+  c.on('click', (p) => {
+    if (p && p.name) window.open(learnUrl(p.name), '_blank')
   })
 }
 
@@ -219,7 +246,7 @@ onMounted(load)
             <tbody>
               <tr v-for="(s, i) in top" :key="s.name">
                 <td class="rank">{{ i + 1 }}</td>
-                <td>{{ s.name }}</td>
+                <td><a :href="learnUrl(s.name)" target="_blank" rel="noopener" class="skill-link">{{ s.name }} ↗</a></td>
                 <td>{{ s.count }}</td>
                 <td class="rate">{{ (s.rate * 100).toFixed(1) }}%</td>
               </tr>
@@ -470,6 +497,8 @@ th { color: #86909C; font-weight: 500; font-size: 13px; }
 tbody tr:hover { background: #F7F9FC; }
 .rank { color: #86909C; width: 50px; }
 .rate { font-weight: 600; color: var(--primary); }
+.skill-link { color: var(--text); text-decoration: none; border-bottom: 1px dashed #c7d2fe; cursor: pointer; }
+.skill-link:hover { color: var(--primary); border-bottom-color: var(--primary); text-decoration: none; }
 
 .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
 .insight {
