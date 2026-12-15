@@ -41,23 +41,22 @@ const insights = [
   },
 ]
 
-// 技能 → 学习网站（常见技能指向官方文档；其余走搜索兜底，保证每个技能都能点）
+// 技能 → 学习网站（Top10 全部指向菜鸟教程 runoob.com；其余走搜索兜底）
 const LEARN_LINKS = {
-  Python: 'https://docs.python.org/zh-cn/3/',
-  'C++': 'https://zh.cppreference.com/',
-  'C/C++': 'https://zh.cppreference.com/',
-  Java: 'https://dev.java/learn/',
-  JavaScript: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript',
-  TypeScript: 'https://www.typescriptlang.org/docs/',
-  Golang: 'https://go.dev/learn/',
-  Linux: 'https://www.kernel.org/',
-  Redis: 'https://redis.io/docs/latest/',
-  PyTorch: 'https://pytorch.org/tutorials/',
-  TensorFlow: 'https://www.tensorflow.org/tutorials?hl=zh-cn',
-  Transformer: 'https://huggingface.co/docs/transformers',
-  数据结构: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
+  Python: 'https://www.runoob.com/python3/python3-tutorial.html',
+  'C++': 'https://www.runoob.com/cplusplus/cpp-tutorial.html',
+  'C/C++': 'https://www.runoob.com/cplusplus/cpp-tutorial.html',
+  Java: 'https://www.runoob.com/java/java-tutorial.html',
+  JavaScript: 'https://www.runoob.com/js/js-tutorial.html',
+  TypeScript: 'https://www.runoob.com/typescript/ts-tutorial.html',
+  Linux: 'https://www.runoob.com/linux/linux-tutorial.html',
+  数据分析: 'https://www.runoob.com/pandas/pandas-tutorial.html',
+  Agent: 'https://www.runoob.com/ai-agent/ai-agent-tutorial.html',
   数据结构与算法: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
+  数据结构: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
   算法: 'https://www.runoob.com/data-structures/data-structures-tutorial.html',
+  Golang: 'https://www.runoob.com/go/go-tutorial.html',
+  Redis: 'https://www.runoob.com/redis/redis-tutorial.html',
 }
 
 function learnUrl(name) {
